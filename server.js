@@ -22,14 +22,17 @@ const MIME_TYPES = {
   '.webp': 'image/webp',
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
+  '.wasm': 'application/wasm',
   '.glb': 'model/gltf-binary',
   '.gltf': 'model/gltf+json',
 };
 
-const COMPRESSIBLE = new Set(['.html', '.js', '.mjs', '.css', '.json', '.svg', '.glb', '.gltf']);
+const COMPRESSIBLE = new Set(['.html', '.js', '.mjs', '.css', '.json', '.svg', '.wasm', '.glb', '.gltf']);
 
 function getCacheHeader(relPath) {
-  if (relPath.startsWith('assets/')) return 'public, max-age=31536000, immutable';
+  if (relPath.startsWith('assets/') || relPath.startsWith('draco/') || relPath.endsWith('.wasm')) {
+    return 'public, max-age=31536000, immutable';
+  }
   if (relPath.startsWith('models/') || relPath.startsWith('images/')) return 'public, max-age=86400';
   return 'no-cache';
 }

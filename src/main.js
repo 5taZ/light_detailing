@@ -640,14 +640,11 @@ function init() {
     onReady: () => {
       state.ready = true;
       DOM.loaderBar.style.width = '100%';
-      setTimeout(() => {
-        DOM.loader.classList.add('is-hidden');
-        setTimeout(() => {
-          if (wiper && state.activeScene === 0) {
-            wiper.splashMud();
-          }
-        }, 280);
-      }, 150);
+      DOM.loader.classList.add('is-hidden');
+      if (wiper && state.activeScene === 0) {
+        wiper.splashMud();
+      }
+      document.body.classList.add('is-3d-ready');
     },
   });
 

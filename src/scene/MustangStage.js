@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import {
   createStudioPMREM,
   createBrakeRotorTexture,
@@ -38,6 +39,7 @@ export class MustangStage {
 
     this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.isMobile = window.innerWidth <= 820;
+    this.isReady = false;
 
     this.renderer = new THREE.WebGLRenderer({
       canvas,
@@ -45,7 +47,7 @@ export class MustangStage {
       alpha: true,
       powerPreference: 'high-performance',
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.setPixelRatio(this._targetDpr());
     this.renderer.setSize(window.innerWidth, window.innerHeight, false);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -224,11 +226,23 @@ export class MustangStage {
     this.scene.add(this.floorMudMesh);
   }
 
+  _targetDpr() {
+    const cap = window.innerWidth <= 820 ? 1.75 : 2;
+    return Math.min(window.devicePixelRatio || 1, cap);
+  }
+
   _loadMustang() {
+    const draco = new DRACOLoader();
+    draco.setDecoderPath('./draco/');
+    draco.setDecoderConfig({ type: 'wasm' });
+    draco.preload();
+
     const loader = new GLTFLoader();
+    loader.setDRACOLoader(draco);
     loader.load(
       './models/mustang.glb',
       (gltf) => {
+        draco.dispose();
         const model = gltf.scene;
 
         const box = new THREE.Box3().setFromObject(model);
@@ -266,9 +280,23 @@ export class MustangStage {
         this.carGroup.add(model);
         this.mustangModel = model;
         this._attachShowroomHardware();
+        this._evaluateCamera(this.anim.timeline);
 
-        if (this.onProgress) this.onProgress(1);
-        if (this.onReady) this.onReady();
+        const finishReady = () => {
+          this.renderer.render(this.scene, this.camera);
+          this.isReady = true;
+          if (this.onProgress) this.onProgress(1);
+          if (this.onReady) this.onReady();
+        };
+
+        if (typeof this.renderer.compileAsync === 'function') {
+          this.renderer
+            .compileAsync(this.scene, this.camera)
+            .catch(() => {})
+            .finally(finishReady);
+        } else {
+          finishReady();
+        }
       },
       (xhr) => {
         if (xhr.total && this.onProgress) {
@@ -276,6 +304,7 @@ export class MustangStage {
         }
       },
       (err) => {
+        draco.dispose();
         console.error('Failed to load mustang.glb:', err);
       }
     );
@@ -654,7 +683,7 @@ export class MustangStage {
     this.isMobile = window.innerWidth <= 820;
     const w = window.innerWidth;
     const h = window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = this._targetDpr();
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / Math.max(1, h);

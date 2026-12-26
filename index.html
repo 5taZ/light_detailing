@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#dedfdf" />
+    <title>Light Detailing — Детейлинг и бронеплёнка в Минске</title>
+    <meta
+      name="description"
+      content="Light Detailing в Минске (ул. Щётовка, 35). Оклейка бронеплёнкой Spectroll Premium 210 мкм, полировка, керамика, химчистка и шумоизоляция."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Unbounded:wght@600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/styles/main.css" />
+  </head>
+  <body data-scene="hero">
+    <!-- Fixed full-viewport 3D studio stage -->
+    <div class="stage-layer" aria-hidden="true">
+      <canvas id="webgl-canvas"></canvas>
+    </div>
+
+    <!-- Custom yellow rotary polishing pad (parked on load + tracks pointer/touch live!) -->
+    <div id="polisher-cursor" class="polisher-cursor" aria-hidden="true">
+      <svg viewBox="0 0 88 88" width="88" height="88" fill="none">
+        <defs>
+          <radialGradient id="padGrad" cx="40%" cy="34%" r="62%">
+            <stop offset="0%" stop-color="#FFE85C" />
+            <stop offset="65%" stop-color="#FFD000" />
+            <stop offset="100%" stop-color="#DF9E00" />
+          </radialGradient>
+        </defs>
+        <circle cx="44" cy="44" r="41" fill="url(#padGrad)" stroke="#BD8A00" stroke-width="1.5" />
+        <g stroke="#B88600" stroke-opacity="0.48" stroke-width="1.2">
+          <line x1="44" y1="4" x2="44" y2="84" />
+          <line x1="4" y1="44" x2="84" y2="44" />
+          <line x1="15.7" y1="15.7" x2="72.3" y2="72.3" />
+          <line x1="72.3" y1="15.7" x2="15.7" y2="72.3" />
+          <circle cx="44" cy="44" r="29" />
+        </g>
+        <circle cx="44" cy="44" r="16.5" fill="#232427" stroke="#121315" stroke-width="1.5" />
+        <circle cx="44" cy="44" r="5.8" fill="#F8F8F6" />
+      </svg>
+    </div>
+
+    <!-- Fixed architectural top visor header (desktop) / clean top bar (mobile Hero) -->
+    <header class="site-header">
+      <div class="visor-tab visor-tab--left">
+        <a href="#hero" class="brand-link" data-scroll-target="hero" aria-label="Light Detailing — на главную">
+          <svg class="brand-mark" viewBox="0 0 42 36" width="38" height="33" fill="none" aria-hidden="true">
+            <path d="M2 2H10.5V27.5H20V34H2V2Z" fill="#111111" />
+            <path
+              d="M11 2H22.5C32.4 2 40 9.1 40 18C40 26.9 32.4 34 22.5 34H17.5V26.2H22.2C27.5 26.2 31.3 22.8 31.3 18C31.3 13.2 27.5 9.8 22.2 9.8H11V2Z"
+              fill="#FFD400"
+            />
+          </svg>
+          <span class="brand-wordmark" translate="no">
+            <span>LIGHT</span>
+            <span>DETAILING</span>
+          </span>
+        </a>
+        <svg class="fillet fillet--right" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M0 0H24C10.745 0 0 10.745 0 24V0Z" fill="#FFFFFF" />
+        </svg>
+        <svg class="fillet fillet--bottom-left" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M0 0H24C10.745 0 0 10.745 0 24V0Z" fill="#FFFFFF" />
+        </svg>
+      </div>
+
+      <div class="visor-tab visor-tab--right">
+        <svg class="fillet fillet--left" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M24 0H0C13.255 0 24 10.745 24 24V0Z" fill="#FFFFFF" />
+        </svg>
+        <svg class="fillet fillet--bottom-right" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M24 0H0C13.255 0 24 10.745 24 24V0Z" fill="#FFFFFF" />
+        </svg>
+        <nav class="main-nav" aria-label="Разделы сайта">
+          <a href="#services" class="nav-link" data-scroll-target="services">Услуги</a>
+          <a href="#ppf" class="nav-link" data-scroll-target="ppf">Плёнка</a>
+          <a href="#works" class="nav-link" data-scroll-target="works">Работы</a>
+          <a href="#contacts" class="nav-link" data-scroll-target="contacts">Контакты</a>
+        </nav>
+        <button type="button" class="pill-btn pill-btn--sm desktop-only-btn" data-open-booking>Записаться</button>
+        <button type="button" class="mobile-menu-trigger" data-open-menu aria-label="Открыть меню навигации">Меню</button>
+      </div>
+    </header>
+
+    <!-- Minimal right-edge 5-scene progress rail (desktop) -->
+    <nav class="progress-rail" aria-label="Навигация по сценам">
+      <button type="button" class="progress-dot is-active" data-scroll-target="hero" aria-label="Первый экран"></button>
+      <button type="button" class="progress-dot" data-scroll-target="services" aria-label="Услуги"></button>
+      <button type="button" class="progress-dot" data-scroll-target="ppf" aria-label="Бронеплёнка"></button>
+      <button type="button" class="progress-dot" data-scroll-target="works" aria-label="Работы"></button>
+      <button type="button" class="progress-dot" data-scroll-target="contacts" aria-label="Контакты"></button>
+    </nav>
+
+    <!-- Loading curtain -->
+    <div id="loader" class="loader" role="status" aria-live="polite">
+      <div class="loader-inner">
+        <span class="loader-title">LIGHT DETAILING</span>
+        <div class="loader-track">
+          <div id="loader-bar" class="loader-bar"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main 5-scene discrete deck -->
+    <main class="scroll-track">
+      <!-- SCENE 0: HERO — "Пачкайте смело" + 3D Mud Wipe -->
+      <section id="hero" class="scene scene--hero" data-scene="hero">
+        <div class="scene-sticky hero-sticky">
+          <div class="hero-top">
+            <h1 id="hero-headline" class="hero-headline" data-text="Пачкайте смело">
+              <span class="hero-headline-base">Пачкайте смело</span>
+              <span id="hero-headline-mud" class="hero-headline-mud" aria-hidden="true">Пачкайте смело</span>
+            </h1>
+
+            <div class="hero-meta">
+              <p class="hero-lead">
+                Детейлинг и бронеплёнка в Минске.<br />
+                Грязь отмоем, кузов отполируем,<br />
+                от камней закроем.
+              </p>
+
+              <a
+                href="https://yandex.by/maps/org/layt_deteyling/82258425225/reviews/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="hero-rating"
+                aria-label="Рейтинг 5,0 на основе 118 оценок на Яндекс Картах"
+              >
+                <span class="rating-score">5,0</span>
+                <span class="rating-caption">
+                  118 оценок<br />
+                  на Яндекс Картах
+                </span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Interactive mud-wipe hit surface over the 3D Mustang -->
+          <div id="wipe-zone" class="wipe-zone" role="application" aria-label="Интерактивная мойка кузова: проведите курсором или пальцем по автомобилю">
+            <span id="wipe-hint" class="wipe-hint">
+              <span class="wipe-hint-desktop">Проведите по кузову</span>
+              <span class="wipe-hint-mobile">Проведите пальцем<br />по кузову</span>
+            </span>
+            <button id="mud-replay-btn" type="button" class="mud-replay-btn" hidden>
+              Испачкать снова
+            </button>
+          </div>
+
+          <div class="hero-actions">
+            <button type="button" class="pill-btn pill-btn--tg hero-cta-btn" data-open-booking data-booking-context="Запись на детейлинг">
+              <svg class="ico-tg" viewBox="0 0 20 20" width="17" height="17" fill="none" aria-hidden="true">
+                <path
+                  d="M17.9 3.1L2.3 9.2C1.2 9.6 1.2 10.3 2.1 10.6L6.1 11.8L15.3 6C15.7 5.7 16.1 5.9 15.8 6.2L8.4 12.9L8.1 17C8.5 17 8.7 16.8 8.9 16.6L10.9 14.7L14.9 17.6C15.6 18 16.2 17.8 16.4 16.9L19 4.5C19.3 3.4 18.6 2.8 17.9 3.1Z"
+                  fill="currentColor"
+                />
+              </svg>
+              <span class="cta-label-desktop">Записаться в Telegram</span>
+              <span class="cta-label-mobile">Записаться</span>
+            </button>
+            <a href="tel:+375293979899" class="phone-circle-btn" aria-label="Позвонить +375 29 397-98-99">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 1: SERVICES — "От фар до багажника" -->
+      <section id="services" class="scene scene--services" data-scene="services">
+        <div class="scene-sticky services-sticky">
+          <svg id="service-leaders" class="service-leaders" aria-hidden="true"></svg>
+
+          <div class="services-layout">
+            <div class="services-car-spacer" aria-hidden="true"></div>
+            <div class="services-panel">
+              <h2 class="section-heading section-heading--services">От фар до<br class="mob-br" /> багажника</h2>
+              <div id="services-list" class="services-list"></div>
+              <p class="services-footnote">Цены в BYN. Точную сумму назовём после осмотра.</p>
+            </div>
+          </div>
+
+          <!-- Pinned mobile thumb-zone CTA bar matching reference 2 -->
+          <div class="mobile-bottom-bar mobile-bottom-bar--services">
+            <button type="button" class="pill-btn pill-btn--tg" data-open-booking data-booking-context="Запись на детейлинг">
+              <svg class="ico-tg" viewBox="0 0 20 20" width="17" height="17" fill="none" aria-hidden="true">
+                <path
+                  d="M17.9 3.1L2.3 9.2C1.2 9.6 1.2 10.3 2.1 10.6L6.1 11.8L15.3 6C15.7 5.7 16.1 5.9 15.8 6.2L8.4 12.9L8.1 17C8.5 17 8.7 16.8 8.9 16.6L10.9 14.7L14.9 17.6C15.6 18 16.2 17.8 16.4 16.9L19 4.5C19.3 3.4 18.6 2.8 17.9 3.1Z"
+                  fill="currentColor"
+                />
+              </svg>
+              <span>Записаться</span>
+            </button>
+            <a href="tel:+375293979899" class="phone-circle-btn" aria-label="Позвонить +375 29 397-98-99">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 2: PPF CONFIGURATOR — "Плёнка там, куда летят камни" -->
+      <section id="ppf" class="scene scene--ppf" data-scene="ppf">
+        <div class="scene-sticky ppf-sticky">
+          <div class="ppf-top-row">
+            <h2 class="section-heading section-heading--ppf">
+              Плёнка там,<br />
+              куда летят камни
+            </h2>
+            <p class="ppf-note">
+              Жёлтый цвет показывает зоны. На машине плёнка прозрачная: Spectroll Premium, 210 мкм. Гарантия 10 лет на плёнку и 2 года на работу.
+            </p>
+          </div>
+
+          <div class="ppf-body">
+            <div class="ppf-controls">
+              <!-- Car switcher renders at top of white sheet on mobile, centered below car on desktop -->
+              <div class="ppf-bottom">
+                <div id="car-switcher" class="car-switcher" role="tablist" aria-label="Класс автомобиля для расчёта">
+                  <div id="car-switcher-thumb" class="car-switcher-thumb" aria-hidden="true"></div>
+                  <button type="button" class="car-tab is-active" role="tab" aria-selected="true" data-car="mustang">Mustang</button>
+                  <button type="button" class="car-tab" role="tab" aria-selected="false" data-car="equinox">Equinox</button>
+                  <button type="button" class="car-tab" role="tab" aria-selected="false" data-car="bmw3">BMW 3</button>
+                </div>
+              </div>
+
+              <div id="ppf-packages" class="ppf-packages" role="radiogroup" aria-label="Пакеты оклейки бронеплёнкой"></div>
+
+              <p id="ppf-description" class="ppf-description"></p>
+
+              <div class="ppf-price-row">
+                <span id="ppf-price-value" class="ppf-price-value">3 000</span>
+                <span class="ppf-price-currency">BYN</span>
+              </div>
+
+              <button id="ppf-book-btn" type="button" class="pill-btn pill-btn--tg" data-open-booking>
+                <svg class="ico-tg" viewBox="0 0 20 20" width="17" height="17" fill="none" aria-hidden="true">
+                  <path
+                    d="M17.9 3.1L2.3 9.2C1.2 9.6 1.2 10.3 2.1 10.6L6.1 11.8L15.3 6C15.7 5.7 16.1 5.9 15.8 6.2L8.4 12.9L8.1 17C8.5 17 8.7 16.8 8.9 16.6L10.9 14.7L14.9 17.6C15.6 18 16.2 17.8 16.4 16.9L19 4.5C19.3 3.4 18.6 2.8 17.9 3.1Z"
+                    fill="currentColor"
+                  />
+                </svg>
+                <span class="cta-label-desktop">Записаться с этим пакетом</span>
+                <span id="ppf-book-mobile-label" class="cta-label-mobile">Записаться, 3 000 BYN</span>
+              </button>
+            </div>
+
+            <div id="ppf-orbit-zone" class="ppf-orbit-zone" aria-label="Поверните автомобиль для осмотра зон оклейки"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 3: WORKS — "Сделано на Щётовке" (Real Studio Gallery & Yandex Review) -->
+      <section id="works" class="scene scene--works" data-scene="works">
+        <div class="scene-sticky works-sticky">
+          <div class="works-tracks" aria-hidden="true">
+            <div class="works-track-lane"></div>
+            <div class="works-track-lane"></div>
+          </div>
+
+          <div class="works-content">
+            <h2 class="section-heading section-heading--works">Сделано на Щётовке</h2>
+
+            <div class="works-bento">
+              <figure class="work-photo work-photo--tall">
+                <img
+                  src="./images/work-suv-bay.jpg"
+                  alt="Кроссовер в боксе Light Detailing под сотовым освещением на фирменном жёлтом покрытии"
+                  loading="lazy"
+                />
+              </figure>
+
+              <div class="works-bento-right">
+                <figure class="work-photo work-photo--wide">
+                  <img
+                    src="./images/work-hood-hex.jpg"
+                    alt="Отражение сотового света на глянцевом капоте автомобиля после оклейки и полировки в Light Detailing"
+                    loading="lazy"
+                  />
+                </figure>
+
+                <div class="works-bento-bottom">
+                  <figure class="work-photo work-photo--square">
+                    <img
+                      src="./images/work-lexus-lx.jpg"
+                      alt="Чёрный Lexus LX в студии Light Detailing с фирменными рамками и зеркальным блеском кузова"
+                      loading="lazy"
+                    />
+                  </figure>
+
+                  <div class="works-review">
+                    <blockquote id="works-quote" class="works-quote">
+                      «Результат превзошел все ожидания: цвет глубокий, нигде нет пузырей, все стыки идеальные, даже в труднодоступных местах. Машина выглядит дороже, чем есть.»
+                    </blockquote>
+                    <div class="works-author-row">
+                      <p id="works-author" class="works-author">Дарья Дятко, Яндекс Карты, 16 сентября</p>
+                      <div class="works-review-nav" role="group" aria-label="Переключение отзывов">
+                        <button type="button" id="review-prev" class="review-nav-btn" aria-label="Предыдущий отзыв">
+                          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M10 3.5L5.5 8L10 12.5" />
+                          </svg>
+                        </button>
+                        <span id="review-counter" class="review-counter">1 / 5</span>
+                        <button type="button" id="review-next" class="review-nav-btn" aria-label="Следующий отзыв">
+                          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M6 3.5L10.5 8L6 12.5" />
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                    <a
+                      href="https://yandex.by/maps/org/layt_deteyling/82258425225/reviews/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="works-rating"
+                    >
+                      <span class="works-rating-score">5,0</span>
+                      <span class="works-rating-caption">118 оценок, 115 отзывов</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCENE 4: CONTACTS — "Щётовка, 35" -->
+      <section id="contacts" class="scene scene--contacts" data-scene="contacts">
+        <div class="scene-sticky contacts-sticky">
+          <div class="contacts-top">
+            <h2 class="contacts-headline">Щётовка, 35</h2>
+            <div class="contacts-info contacts-info--mobile">
+              <a href="tel:+375293979899" class="contacts-phone">+375 29 397-98-99</a>
+              <p class="contacts-meta">
+                Telegram, Viber, WhatsApp<br />
+                Минск, Пн–Пт с 9:00 до 21:00
+              </p>
+            </div>
+          </div>
+
+          <div class="contacts-grid">
+            <div class="contacts-info contacts-info--desktop">
+              <a href="tel:+375293979899" class="contacts-phone">+375 29 397-98-99</a>
+              <p class="contacts-meta">
+                Telegram, Viber, WhatsApp<br />
+                Минск, ул. Щётовка, 35<br />
+                Пн–Пт с 9:00 до 21:00
+              </p>
+            </div>
+
+            <div class="contacts-actions">
+              <a
+                href="https://yandex.by/maps/?text=%D0%9C%D0%B8%D0%BD%D1%81%D0%BA%2C%20%D1%83%D0%BB.%20%D0%A9%D1%91%D1%82%D0%BE%D0%B2%D0%BA%D0%B0%2C%2035"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="pill-btn pill-btn--outline pill-btn--wide contacts-route-btn"
+              >
+                <svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                  <path d="M10 17.5C10 17.5 15.5 12.7 15.5 8.5C15.5 5.46 13.04 3 10 3C6.96 3 4.5 5.46 4.5 8.5C4.5 12.7 10 17.5 10 17.5Z" />
+                  <circle cx="10" cy="8.5" r="2.2" />
+                </svg>
+                <span>Построить маршрут</span>
+              </a>
+              <button type="button" class="pill-btn pill-btn--tg pill-btn--wide contacts-tg-btn" data-open-booking data-booking-context="Запись в Light Detailing">
+                <svg class="ico-tg" viewBox="0 0 20 20" width="17" height="17" fill="none" aria-hidden="true">
+                  <path
+                    d="M17.9 3.1L2.3 9.2C1.2 9.6 1.2 10.3 2.1 10.6L6.1 11.8L15.3 6C15.7 5.7 16.1 5.9 15.8 6.2L8.4 12.9L8.1 17C8.5 17 8.7 16.8 8.9 16.6L10.9 14.7L14.9 17.6C15.6 18 16.2 17.8 16.4 16.9L19 4.5C19.3 3.4 18.6 2.8 17.9 3.1Z"
+                    fill="currentColor"
+                  />
+                </svg>
+                <span>Записаться в Telegram</span>
+              </button>
+            </div>
+          </div>
+
+          <footer class="contacts-footer">
+            <span class="model-credit">3D-модель: _the.render.box_, CC BY 4.0</span>
+          </footer>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Navigation Drawer -->
+    <dialog id="mobile-menu-dialog" class="modal-dialog modal-dialog--menu" aria-labelledby="mobile-menu-title">
+      <div class="modal-card modal-card--menu">
+        <div class="modal-header">
+          <h3 id="mobile-menu-title" class="modal-title">Light Detailing</h3>
+          <button type="button" class="modal-close" data-close-dialog aria-label="Закрыть меню">
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="4" y1="4" x2="16" y2="16" />
+              <line x1="16" y1="4" x2="4" y2="16" />
+            </svg>
+          </button>
+        </div>
+        <nav class="mobile-menu-nav" aria-label="Мобильная навигация">
+          <button type="button" class="mobile-menu-link" data-menu-scene="hero">Главная — Отмойте сами</button>
+          <button type="button" class="mobile-menu-link" data-menu-scene="services">Услуги и цены</button>
+          <button type="button" class="mobile-menu-link" data-menu-scene="ppf">Плёнка по пакетам</button>
+          <button type="button" class="mobile-menu-link" data-menu-scene="works">Сделано на Щётовке</button>
+          <button type="button" class="mobile-menu-link" data-menu-scene="contacts">Контакты — Щётовка, 35</button>
+        </nav>
+        <div class="mobile-menu-footer">
+          <a href="tel:+375293979899" class="mobile-menu-phone">+375 29 397-98-99</a>
+          <p class="mobile-menu-addr">Минск, ул. Щётовка, 35 · Пн–Пт 9:00–21:00</p>
+          <button type="button" class="pill-btn pill-btn--wide" data-menu-booking>Записаться в Telegram</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Booking Dialog -->
+    <dialog id="booking-dialog" class="modal-dialog" aria-labelledby="booking-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="booking-title" class="modal-title">Записаться в студию</h3>
+          <button type="button" class="modal-close" data-close-dialog aria-label="Закрыть окно">
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="4" y1="4" x2="16" y2="16" />
+              <line x1="16" y1="4" x2="4" y2="16" />
+            </svg>
+          </button>
+        </div>
+
+        <p id="booking-summary" class="modal-summary">Оставьте номер или откройте чат в Telegram — согласуем удобное время осмотра на ул. Щётовка, 35.</p>
+
+        <form id="booking-form" class="booking-form" novalidate>
+          <label class="field">
+            <span class="field-label">Марка и модель авто</span>
+            <input type="text" name="car" id="booking-car-input" autocomplete="off" placeholder="Например, Ford Mustang…" required />
+          </label>
+          <label class="field">
+            <span class="field-label">Телефон или Telegram</span>
+            <input type="text" name="contact" id="booking-contact-input" autocomplete="tel" spellcheck="false" placeholder="+375 29 …" required />
+          </label>
+          <p id="booking-error" class="field-error" role="alert" aria-live="polite" hidden></p>
+          <div class="modal-actions">
+            <button type="submit" class="pill-btn pill-btn--wide">Отправить заявку</button>
+            <a
+              id="booking-tg-link"
+              href="https://t.me/+375293979899"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="pill-btn pill-btn--outline pill-btn--wide"
+            >
+              Написать в Telegram
+            </a>
+          </div>
+        </form>
+        <div id="booking-success" class="booking-success" hidden>
+          <p class="booking-success-title">Заявка принята</p>
+          <p class="booking-success-text">Мастер свяжется с вами в ближайшее рабочее время (Пн–Пт 9:00–21:00) или звоните сразу: <a href="tel:+375293979899">+375 29 397-98-99</a>.</p>
+          <button type="button" class="pill-btn" data-close-dialog>Вернуться к осмотру</button>
+        </div>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
